@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="nl" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maturity Assessment - Axians</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      background-color: #ecf0f9;
+    }
+    
+    .sidemenu {
+      background-color: #e0e7f5;
+      width: 202px;
+    }
+    
+    .sidemenu-item {
+      color: #14223e;
+      padding: 8px 16px;
+      margin: 0 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    
+    .sidemenu-item:hover {
+      background-color: rgba(60, 102, 185, 0.1);
+    }
+    
+    .sidemenu-item.active {
+      background-color: #3c66b9;
+      color: white;
+    }
+    
+    .top-nav {
+      background-color: #cdd8ef;
+      border-bottom: 1px solid #cdd8ef;
+    }
+    
+    .link-card {
+      background: linear-gradient(135deg, #3c66b9 0%, #2d4d8a 100%);
+      border-radius: 30px;
+      padding: 30px;
+      color: white;
+      transition: all 0.3s;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    
+    .link-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(60, 102, 185, 0.3);
+    }
+    
+    .link-card.secondary {
+      background-color: #14223e;
+      border: 1px solid #213764;
+    }
+    
+    .link-card.secondary:hover {
+      border-color: #3c66b9;
+      background-color: rgba(60, 102, 185, 0.05);
+    }
+    
+    .stat-box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    
+    .stat-value {
+      font-size: 32px;
+      font-weight: 600;
+      color: #14223e;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      color: #666;
+      margin-top: 4px;
+    }
+    
+    .domain-score {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    
+    .domain-score-number {
+      font-size: 28px;
+      font-weight: 600;
+      color: #3c66b9;
+    }
+    
+    .domain-score-name {
+      font-size: 12px;
+      color: #666;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body class="h-full">
+  <!-- Top Navigation -->
+  <div class="top-nav h-20 flex items-center justify-between px-6">
+    <div class="flex items-center gap-4">
+      <button class="p-3 hover:bg-white/20 rounded-full transition">
+        <svg class="w-6 h-6 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <img src="https://seekvectorlogo.net/wp-content/uploads/2019/10/axians-vector-logo.png" alt="Axians" class="h-8">
+      <span class="text-sm font-medium text-gray-800">Axians Portal</span>
+    </div>
+    <div class="flex items-center gap-6">
+      <button class="p-3 hover:bg-white/20 rounded-full transition">
+        <svg class="w-6 h-6 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+        </svg>
+      </button>
+      <div class="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center text-white font-semibold text-sm">
+        WD
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="flex h-[calc(100vh-80px)]">
+    <!-- Side Menu -->
+    <div class="sidemenu flex flex-col justify-between overflow-y-auto">
+      <div class="py-4">
+        <div class="sidemenu-item">Overzicht</div>
+        <div class="sidemenu-item">CMDB</div>
+        <div class="sidemenu-item">Cases</div>
+        <div class="sidemenu-item">Changes</div>
+        <div class="sidemenu-item">Rapportages</div>
+        <div class="sidemenu-item">Facturen</div>
+        <div class="sidemenu-item">Mijn documenten</div>
+        <div class="sidemenu-item active">Maturity assessment</div>
+      </div>
+      <div class="p-2 border-t border-gray-300">
+        <button class="w-full flex items-center gap-2 px-3 py-2 rounded-full hover:bg-white/50 transition text-sm text-gray-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+          </svg>
+          <span>Verkleinen</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 overflow-y-auto p-8 bg-gray-50">
+      <div class="max-w-7xl mx-auto">
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-2 gap-6 mb-8">
+          <a href="vragenlijst.html" class="link-card">
+            <div class="flex items-start gap-4">
+              <div class="w-16 h-16 bg-white/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-xl font-semibold mb-1">Start nieuw assessment</h3>
+                <p class="text-sm opacity-90">Begin een nieuwe maturity scan voor uw organisatie</p>
+              </div>
+            </div>
+          </a>
+
+          <div class="link-card secondary">
+            <div class="flex items-start gap-4">
+              <div class="w-16 h-16 bg-blue-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-xl font-semibold text-white mb-1">Bekijk eerdere resultaten</h3>
+                <p class="text-sm text-blue-100">Raadpleeg de geschiedenis en vergelijk assessments</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+          <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Gemiddelde maturity</h3>
+            <div class="flex items-baseline gap-2">
+              <span class="text-4xl font-bold text-gray-900">2.7</span>
+              <span class="text-2xl text-gray-500">/ 5.0</span>
+            </div>
+          </div>
+
+          <!-- Domain Scores -->
+          <div class="grid grid-cols-6 gap-4">
+            <div class="domain-score">
+              <div class="domain-score-number">3</div>
+              <div class="domain-score-name">Governance</div>
+            </div>
+            <div class="domain-score">
+              <div class="domain-score-number">2</div>
+              <div class="domain-score-name">Risicomanagement</div>
+            </div>
+            <div class="domain-score">
+              <div class="domain-score-number">3</div>
+              <div class="domain-score-name">Organisatie</div>
+            </div>
+            <div class="domain-score">
+              <div class="domain-score-number">2</div>
+              <div class="domain-score-name">People</div>
+            </div>
+            <div class="domain-score">
+              <div class="domain-score-number">2</div>
+              <div class="domain-score-name">Ketenbeheer</div>
+            </div>
+            <div class="domain-score">
+              <div class="domain-score-number">4</div>
+              <div class="domain-score-name">Bedrijfscontinuïteitsbeheer</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Assessments -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Recente assessments</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr class="border-b border-gray-200">
+                  <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Organisatie</th>
+                  <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Score</th>
+                  <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Niveau</th>
+                  <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Datum</th>
+                  <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Status</th>
+                  <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Acties</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                  <td class="py-3 px-4 text-sm text-gray-900">VoltTech Industries</td>
+                  <td class="py-3 px-4 text-sm text-gray-900 font-semibold">4.0</td>
+                  <td class="py-3 px-4 text-sm text-gray-900">Periodiek beoordeeld</td>
+                  <td class="py-3 px-4 text-sm text-gray-600">8 april 2026</td>
+                  <td class="py-3 px-4"><span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded">Afgerond</span></td>
+                  <td class="py-3 px-4 text-sm"><a href="#" class="text-blue-600 hover:text-blue-800">Details</a></td>
+                </tr>
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                  <td class="py-3 px-4 text-sm text-gray-900">Nauta Consulting</td>
+                  <td class="py-3 px-4 text-sm text-gray-900 font-semibold">3.0</td>
+                  <td class="py-3 px-4 text-sm text-gray-900">Effectief</td>
+                  <td class="py-3 px-4 text-sm text-gray-600">26 maart 2026</td>
+                  <td class="py-3 px-4"><span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">In uitvoering</span></td>
+                  <td class="py-3 px-4 text-sm"><a href="#" class="text-blue-600 hover:text-blue-800">Details</a></td>
+                </tr>
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                  <td class="py-3 px-4 text-sm text-gray-900">Greenfield Energy</td>
+                  <td class="py-3 px-4 text-sm text-gray-900 font-semibold">2.0</td>
+                  <td class="py-3 px-4 text-sm text-gray-900">Gestructureerd</td>
+                  <td class="py-3 px-4 text-sm text-gray-600">12 april 2026</td>
+                  <td class="py-3 px-4"><span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded">Concept</span></td>
+                  <td class="py-3 px-4 text-sm"><a href="#" class="text-blue-600 hover:text-blue-800">Details</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Add interactivity here if needed
+    document.querySelectorAll('.sidemenu-item').forEach(item => {
+      item.addEventListener('click', function() {
+        document.querySelectorAll('.sidemenu-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

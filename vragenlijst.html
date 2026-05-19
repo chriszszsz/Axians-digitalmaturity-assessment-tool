@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="nl" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maturity Assessment - Vragenlijst</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .assessment-bg {
+      background: linear-gradient(135deg, #0d1628 0%, #14223e 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gradient-blur {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.08;
+      pointer-events: none;
+    }
+
+    .gradient-blur-1 {
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, #3c66b9 0%, transparent 70%);
+      top: 10%;
+      right: -10%;
+      filter: blur(100px);
+    }
+
+    .gradient-blur-2 {
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, #5a8fd6 0%, transparent 70%);
+      top: 20%;
+      left: -15%;
+      filter: blur(100px);
+    }
+
+    .maturity-button {
+      transition: all 0.2s ease;
+      border: 1.87px solid #213764;
+      background-color: #14223e;
+      cursor: pointer;
+    }
+
+    .maturity-button:hover:not(:disabled) {
+      border-color: #3c66b9;
+      background-color: rgba(60, 102, 185, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .maturity-button.selected {
+      border-color: #3c66b9;
+      background: linear-gradient(135deg, rgba(60, 102, 185, 0.2) 0%, rgba(60, 102, 185, 0.05) 100%);
+      box-shadow: 0 0 20px rgba(60, 102, 185, 0.3);
+    }
+
+    .progress-bar {
+      height: 100%;
+      background-color: #3c66b9;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    textarea {
+      background-color: #14223e;
+      border: 0.935px solid #213764;
+      color: white;
+    }
+
+    textarea::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    textarea:focus {
+      border-color: #3c66b9;
+      outline: none;
+      ring: 1px solid #3c66b9;
+    }
+
+    .nav-button {
+      border: 0.935px solid #213764;
+      background-color: #14223e;
+      color: white;
+      transition: all 0.2s ease;
+    }
+
+    .nav-button:hover:not(:disabled) {
+      background-color: #1a2f4e;
+      border-color: #3c66b9;
+    }
+
+    .nav-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .next-button {
+      background-color: #3c66b9;
+      color: white;
+      transition: all 0.2s ease;
+    }
+
+    .next-button:hover:not(:disabled) {
+      background-color: #2d4d8a;
+    }
+
+    .next-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="h-full assessment-bg">
+  <!-- Gradient blur elements -->
+  <div class="gradient-blur gradient-blur-1"></div>
+  <div class="gradient-blur gradient-blur-2"></div>
+
+  <div class="relative z-10 flex flex-col h-screen">
+    <!-- Header -->
+    <div class="border-b border-slate-700 bg-slate-900/50 backdrop-blur px-12 py-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex flex-col gap-1">
+          <p class="text-xs font-medium text-slate-400">Vraag <span id="current-question">1</span> van <span id="total-questions">12</span></p>
+          <p class="text-lg font-semibold text-white">Domein: <span id="question-domain">Governance</span></p>
+        </div>
+        <button onclick="openSaveDialog()" class="px-4 py-2 rounded-lg border border-slate-700 bg-slate-900 text-sm font-medium text-white hover:bg-slate-800 transition">
+          Opslaan & later verder
+        </button>
+      </div>
+      <!-- Progress bar -->
+      <div class="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
+        <div class="progress-bar" id="progress-bar" style="width: 8.33%;"></div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="flex-1 overflow-y-auto px-12 py-12">
+      <div class="max-w-6xl mx-auto">
+        <!-- Question title -->
+        <div class="mb-8">
+          <h1 class="text-2xl md:text-3xl font-semibold text-white leading-relaxed mb-3" id="question-title">
+            In hoeverre is de strategie formeel vastgesteld, gecommuniceerd en periodiek geëvalueerd?
+          </h1>
+          <p class="text-base text-slate-300" id="question-description">
+            Beschrijf of er een formele strategie bestaat en hoe deze wordt gecommuniceerd
+          </p>
+        </div>
+
+        <!-- Maturity level selector -->
+        <div class="mb-10">
+          <div class="grid grid-cols-5 gap-4" id="maturity-buttons" style="grid-template-columns: repeat(5, 1fr);">
+            <!-- Buttons/content will be generated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Notes textarea -->
+        <div class="mb-12">
+          <label class="block text-sm font-medium text-white mb-3" style="display: none;">Toelichting / voorbeelden (optioneel)</label>
+          <textarea id="notes-textarea" placeholder="Voeg hier aanvullende context of voorbeelden toe..." class="w-full h-32 rounded-xl px-4 py-3 text-sm placeholder-slate-500 resize-none" style="display: none;"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation footer -->
+    <div class="border-t border-slate-700 bg-slate-900/50 backdrop-blur px-12 py-6">
+      <div class="flex items-center justify-between">
+        <button id="prev-button" onclick="previousQuestion()" class="nav-button px-6 py-3 rounded-lg text-sm font-medium">
+          ← Vorige
+        </button>
+
+        <div class="flex items-center gap-2">
+          <p class="text-sm text-slate-400">
+            <span id="answered-count">0</span> van <span id="total-questions-footer">12</span> vragen beantwoord
+          </p>
+        </div>
+
+        <button id="next-button" onclick="nextQuestion()" class="next-button px-6 py-3 rounded-lg text-sm font-medium">
+          Volgende →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Complete questions data
+    const questionsData = [
+      // Domein: Governance - Strategie
+      {
+        domainName: "Governance",
+        maturityDomain: "Strategie",
+        questions: [
+          {
+            id: 1,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre beschikt de organisatie over een formeel vastgestelde IT- en informatiebeveiligingsstrategie?",
+            options: [
+              { letter: "A", text: "Er is geen samenhangende strategie. Besluitvorming vindt ad hoc en reactief plaats zonder duidelijke richting." },
+              { letter: "B", text: "Er zijn losse initiatieven of concepten, maar deze zijn niet formeel vastgesteld of breed gedragen." },
+              { letter: "C", text: "Er is een formeel vastgestelde strategie die richting geeft aan IT- en securityactiviteiten." },
+              { letter: "D", text: "De strategie wordt actief beheerd, periodiek geëvalueerd en aangepast op basis van ontwikkelingen." },
+              { letter: "E", text: "De strategie is volledig geïntegreerd in de organisatie en stuurt aantoonbaar besluitvorming en investeringen." }
+            ]
+          },
+          {
+            id: 2,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre wordt de strategie daadwerkelijk toegepast en nageleefd binnen de organisatie?",
+            options: [
+              { letter: "A", text: "De strategie wordt niet toegepast in de praktijk." },
+              { letter: "B", text: "De strategie wordt beperkt en inconsistent toegepast." },
+              { letter: "C", text: "De strategie wordt toegepast binnen de organisatie en vormt een basis voor besluitvorming." },
+              { letter: "D", text: "De toepassing wordt actief gemonitord en bijgestuurd waar nodig." },
+              { letter: "E", text: "De strategie wordt continu geoptimaliseerd op basis van prestaties, risico's en data." }
+            ]
+          },
+          {
+            id: 3,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Kun je kort beschrijven hoe de strategie in de praktijk wordt gebruikt binnen de organisatie?"
+          }
+        ]
+      },
+      // Domein: Governance - Beleid
+      {
+        domainName: "Governance",
+        maturityDomain: "Beleid",
+        questions: [
+          {
+            id: 4,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre beschikt de organisatie over een formeel informatiebeveiligingsbeleid?",
+            options: [
+              { letter: "A", text: "Er is geen beleid; maatregelen worden ad hoc toegepast." },
+              { letter: "B", text: "Er is een conceptbeleid, maar dit is niet formeel vastgesteld." },
+              { letter: "C", text: "Het beleid is formeel vastgesteld en gecommuniceerd binnen de organisatie." },
+              { letter: "D", text: "Het beleid is verankerd in processen en wordt periodiek geëvalueerd." },
+              { letter: "E", text: "Het beleid is volledig geïntegreerd en wordt continu verbeterd op basis van risico's en ontwikkelingen." }
+            ]
+          },
+          {
+            id: 5,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre wordt het beleid nageleefd en gecontroleerd binnen de organisatie?",
+            options: [
+              { letter: "A", text: "Naleving wordt niet gecontroleerd." },
+              { letter: "B", text: "Naleving wordt beperkt en ongestructureerd gecontroleerd." },
+              { letter: "C", text: "Naleving wordt periodiek gecontroleerd en gerapporteerd." },
+              { letter: "D", text: "Naleving wordt actief gemonitord en bijgestuurd." },
+              { letter: "E", text: "Naleving is volledig geïntegreerd in governance en wordt continu geoptimaliseerd." }
+            ]
+          },
+          {
+            id: 6,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe wordt het beleid in de praktijk toegepast en gecontroleerd?"
+          }
+        ]
+      },
+      // Domein: Governance - Planning / Roadmap
+      {
+        domainName: "Governance",
+        maturityDomain: "Planning / Roadmap",
+        questions: [
+          {
+            id: 7,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre beschikt de organisatie over een formeel IT- of securityplan / roadmap?",
+            options: [
+              { letter: "A", text: "Er is geen plan; activiteiten zijn ad hoc." },
+              { letter: "B", text: "Er is een globaal plan, maar dit is niet formeel vastgesteld." },
+              { letter: "C", text: "Er is een formeel vastgesteld plan dat richting geeft aan activiteiten." },
+              { letter: "D", text: "Het plan wordt periodiek geëvalueerd en aangepast." },
+              { letter: "E", text: "Het plan is volledig geïntegreerd in de organisatie en wordt continu geoptimaliseerd." }
+            ]
+          },
+          {
+            id: 8,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre wordt de roadmap actief gebruikt en opgevolgd?",
+            options: [
+              { letter: "A", text: "De roadmap wordt niet gebruikt." },
+              { letter: "B", text: "De roadmap wordt beperkt gebruikt zonder structurele opvolging." },
+              { letter: "C", text: "De roadmap wordt gebruikt voor planning en sturing." },
+              { letter: "D", text: "Voortgang wordt actief gemonitord en bijgestuurd." },
+              { letter: "E", text: "De roadmap wordt continu geoptimaliseerd op basis van prestaties en ontwikkelingen." }
+            ]
+          },
+          {
+            id: 9,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe wordt de roadmap gebruikt binnen de organisatie?"
+          }
+        ]
+      },
+      // Domein: Governance - Architectuur
+      {
+        domainName: "Governance",
+        maturityDomain: "Architectuur",
+        questions: [
+          {
+            id: 10,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre beschikt de organisatie over een formeel vastgestelde IT-architectuur?",
+            options: [
+              { letter: "A", text: "Er is geen architectuur; keuzes worden ad hoc gemaakt." },
+              { letter: "B", text: "De huidige situatie is globaal in kaart gebracht." },
+              { letter: "C", text: "De architectuur is formeel vastgesteld (huidig en gewenst)." },
+              { letter: "D", text: "De architectuur wordt periodiek geëvalueerd en afgestemd op prioriteiten." },
+              { letter: "E", text: "De architectuur is volledig geïntegreerd in besluitvorming en strategie." }
+            ]
+          },
+          {
+            id: 11,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre wordt de architectuur toegepast binnen projecten en besluitvorming?",
+            options: [
+              { letter: "A", text: "Architectuur wordt niet toegepast." },
+              { letter: "B", text: "Architectuur wordt incidenteel toegepast." },
+              { letter: "C", text: "Architectuur wordt toegepast binnen projecten." },
+              { letter: "D", text: "Toepassing wordt actief bewaakt en bijgestuurd." },
+              { letter: "E", text: "Architectuur stuurt structureel alle besluitvorming en wordt continu verbeterd." }
+            ]
+          },
+          {
+            id: 12,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe wordt architectuur toegepast binnen projecten en beslissingen?"
+          }
+        ]
+      },
+      // Domein: Organisatie - Eigenaarschap, rollen en verantwoordelijkheden
+      {
+        domainName: "Organisatie",
+        maturityDomain: "Eigenaarschap, rollen en verantwoordelijkheden",
+        questions: [
+          {
+            id: 13,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre zijn rollen en verantwoordelijkheden voor IT en informatiebeveiliging formeel vastgesteld?",
+            options: [
+              { letter: "A", text: "Rollen en verantwoordelijkheden zijn niet vastgelegd en worden ad hoc ingevuld." },
+              { letter: "B", text: "Belangrijke rollen zijn deels benoemd, maar niet formeel vastgelegd of volledig duidelijk." },
+              { letter: "C", text: "Rollen en verantwoordelijkheden zijn formeel vastgesteld en goedgekeurd door management." },
+              { letter: "D", text: "Rollen zijn duidelijk belegd, periodiek geëvalueerd en afgestemd op organisatiedoelen." },
+              { letter: "E", text: "Rollen en verantwoordelijkheden zijn volledig geïntegreerd in governance en sturen actief besluitvorming en processen." }
+            ]
+          },
+          {
+            id: 14,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre worden rollen en verantwoordelijkheden daadwerkelijk nageleefd binnen de organisatie?",
+            options: [
+              { letter: "A", text: "Rollen worden niet gevolgd in de praktijk." },
+              { letter: "B", text: "Rollen worden inconsistent toegepast." },
+              { letter: "C", text: "Rollen worden toegepast en zijn bekend binnen de organisatie." },
+              { letter: "D", text: "Naleving wordt actief gemonitord en bijgestuurd." },
+              { letter: "E", text: "Rollen en verantwoordelijkheden worden continu geoptimaliseerd en zijn volledig geïntegreerd in de organisatie." }
+            ]
+          },
+          {
+            id: 15,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe zijn rollen en verantwoordelijkheden in de praktijk belegd en hoe wordt hierop gestuurd?"
+          }
+        ]
+      },
+      // Domein: Organisatie - Functiescheiding
+      {
+        domainName: "Organisatie",
+        maturityDomain: "Functiescheiding",
+        questions: [
+          {
+            id: 16,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre is functiescheiding formeel ingericht binnen de organisatie?",
+            options: [
+              { letter: "A", text: "Er is geen functiescheiding; kritieke taken kunnen door één persoon uitgevoerd worden." },
+              { letter: "B", text: "Functiescheiding wordt deels toegepast, maar niet formeel vastgelegd." },
+              { letter: "C", text: "Functiescheiding is formeel vastgesteld en geïmplementeerd." },
+              { letter: "D", text: "Functiescheiding wordt periodiek gecontroleerd en geëvalueerd." },
+              { letter: "E", text: "Functiescheiding is volledig geautomatiseerd en geïntegreerd in IAM en governance." }
+            ]
+          },
+          {
+            id: 17,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre wordt functiescheiding in de praktijk gehandhaafd en gecontroleerd?",
+            options: [
+              { letter: "A", text: "Functiescheiding wordt niet gecontroleerd." },
+              { letter: "B", text: "Controle vindt beperkt en onregelmatig plaats." },
+              { letter: "C", text: "Functiescheiding wordt periodiek gecontroleerd." },
+              { letter: "D", text: "Afwijkingen worden actief gemonitord en gecorrigeerd." },
+              { letter: "E", text: "Functiescheiding wordt continu bewaakt en geoptimaliseerd met geautomatiseerde controles." }
+            ]
+          },
+          {
+            id: 18,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe wordt functiescheiding in de praktijk gecontroleerd en geborgd?"
+          }
+        ]
+      },
+      // Domein: People - Training en certificering
+      {
+        domainName: "People",
+        maturityDomain: "Training en certificering",
+        questions: [
+          {
+            id: 19,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre is er een formeel programma voor training en certificering?",
+            options: [
+              { letter: "A", text: "Er is geen structureel trainingsprogramma." },
+              { letter: "B", text: "Training wordt incidenteel aangeboden zonder vaste structuur." },
+              { letter: "C", text: "Er is een formeel trainingsprogramma voor medewerkers." },
+              { letter: "D", text: "Trainingen worden periodiek geëvalueerd en afgestemd op rollen." },
+              { letter: "E", text: "Training en ontwikkeling zijn volledig geïntegreerd in HR en strategische doelen." }
+            ]
+          },
+          {
+            id: 20,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre worden trainingen daadwerkelijk gevolgd en toegepast?",
+            options: [
+              { letter: "A", text: "Trainingen worden niet gevolgd of toegepast." },
+              { letter: "B", text: "Deelname is beperkt en niet structureel." },
+              { letter: "C", text: "Medewerkers volgen trainingen en passen kennis toe." },
+              { letter: "D", text: "Effectiviteit van trainingen wordt gemonitord en verbeterd." },
+              { letter: "E", text: "Trainingen leiden aantoonbaar tot continue verbetering van kennis en prestaties." }
+            ]
+          },
+          {
+            id: 21,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe wordt de ontwikkeling van medewerkers op het gebied van security gevolgd?"
+          }
+        ]
+      },
+      // Domein: People - Afhankelijkheid van individuen
+      {
+        domainName: "People",
+        maturityDomain: "Afhankelijkheid van individuen",
+        questions: [
+          {
+            id: 22,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre is de organisatie ingericht om afhankelijkheid van individuen te beperken?",
+            options: [
+              { letter: "A", text: "Er is sterke afhankelijkheid van individuele medewerkers." },
+              { letter: "B", text: "Er zijn beperkte maatregelen, maar geen structurele aanpak." },
+              { letter: "C", text: "Kritieke rollen en kennis zijn geïdentificeerd en vastgelegd." },
+              { letter: "D", text: "Afhankelijkheden worden actief gemanaged en periodiek geëvalueerd." },
+              { letter: "E", text: "Afhankelijkheden zijn volledig geminimaliseerd en geïntegreerd in risicobeheer." }
+            ]
+          },
+          {
+            id: 23,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre wordt kennis daadwerkelijk gedeeld en geborgd binnen de organisatie?",
+            options: [
+              { letter: "A", text: "Kennis zit voornamelijk bij individuen." },
+              { letter: "B", text: "Kennisdeling vindt beperkt plaats." },
+              { letter: "C", text: "Kennis wordt actief gedeeld en vastgelegd." },
+              { letter: "D", text: "Kennisdeling wordt gemonitord en verbeterd." },
+              { letter: "E", text: "Kennis is volledig geborgd en continu beschikbaar binnen de organisatie." }
+            ]
+          },
+          {
+            id: 24,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe wordt voorkomen dat kennis verloren gaat bij uitval van medewerkers?"
+          }
+        ]
+      },
+      // Domein: People - Super users
+      {
+        domainName: "People",
+        maturityDomain: "Super users",
+        questions: [
+          {
+            id: 25,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre is het beheer van super-userrechten formeel ingericht?",
+            options: [
+              { letter: "A", text: "Er is geen beleid voor super-userrechten." },
+              { letter: "B", text: "Er zijn informele afspraken, maar geen formeel beleid." },
+              { letter: "C", text: "Er is een formeel vastgesteld beleid." },
+              { letter: "D", text: "Beleid wordt periodiek geëvalueerd en aangescherpt." },
+              { letter: "E", text: "Beheer is volledig geïntegreerd in security governance en compliance." }
+            ]
+          },
+          {
+            id: 26,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre wordt het gebruik van super-userrechten gecontroleerd?",
+            options: [
+              { letter: "A", text: "Gebruik wordt niet gecontroleerd." },
+              { letter: "B", text: "Controle vindt alleen plaats bij incidenten." },
+              { letter: "C", text: "Gebruik wordt periodiek gecontroleerd." },
+              { letter: "D", text: "Gebruik wordt actief gemonitord en geanalyseerd." },
+              { letter: "E", text: "Gebruik wordt continu gemonitord met geautomatiseerde detectie." }
+            ]
+          },
+          {
+            id: 27,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe wordt misbruik van super-userrechten voorkomen en gedetecteerd?"
+          }
+        ]
+      },
+      // Domein: Ketenbeheer - Service Level Overeenkomsten (SLA)
+      {
+        domainName: "Ketenbeheer",
+        maturityDomain: "Service Level Overeenkomsten (SLA)",
+        questions: [
+          {
+            id: 28,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre zijn SLA's formeel vastgesteld met leveranciers?",
+            options: [
+              { letter: "A", text: "Er zijn geen formele SLA's." },
+              { letter: "B", text: "Er zijn basisafspraken, maar niet volledig vastgelegd." },
+              { letter: "C", text: "SLA's zijn formeel vastgesteld en goedgekeurd." },
+              { letter: "D", text: "SLA's worden periodiek geëvalueerd en aangepast." },
+              { letter: "E", text: "SLA's zijn volledig geïntegreerd in governance en worden continu gemonitord." }
+            ]
+          },
+          {
+            id: 29,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre worden SLA-afspraken daadwerkelijk gemonitord en nageleefd?",
+            options: [
+              { letter: "A", text: "SLA's worden niet gemonitord." },
+              { letter: "B", text: "Monitoring vindt beperkt plaats." },
+              { letter: "C", text: "SLA's worden periodiek gemonitord." },
+              { letter: "D", text: "Afwijkingen worden actief opgevolgd." },
+              { letter: "E", text: "SLA-prestaties worden continu geanalyseerd en geoptimaliseerd." }
+            ]
+          },
+          {
+            id: 30,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe wordt de naleving van SLA's in de praktijk bewaakt?"
+          }
+        ]
+      },
+      // Domein: Ketenbeheer - Service level beheer
+      {
+        domainName: "Ketenbeheer",
+        maturityDomain: "Service level beheer",
+        questions: [
+          {
+            id: 31,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre is servicelevel management ingericht?",
+            options: [
+              { letter: "A", text: "Er is geen proces voor servicelevel management." },
+              { letter: "B", text: "Er is een basisproces, maar niet volledig geïmplementeerd." },
+              { letter: "C", text: "Er is een formeel proces ingericht." },
+              { letter: "D", text: "Het proces wordt periodiek geëvalueerd en verbeterd." },
+              { letter: "E", text: "Servicelevel management is volledig geïntegreerd en geoptimaliseerd." }
+            ]
+          },
+          {
+            id: 32,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre worden prestaties actief gemonitord en bijgestuurd?",
+            options: [
+              { letter: "A", text: "Prestaties worden niet gemonitord." },
+              { letter: "B", text: "Monitoring vindt beperkt plaats." },
+              { letter: "C", text: "Prestaties worden periodiek gemonitord." },
+              { letter: "D", text: "Bijsturing vindt actief plaats." },
+              { letter: "E", text: "Monitoring en bijsturing zijn continu en data gedreven." }
+            ]
+          },
+          {
+            id: 33,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe wordt omgegaan met afwijkingen in serviceprestaties?"
+          }
+        ]
+      },
+      // Domein: Ketenbeheer - Risicobeheer leveranciers
+      {
+        domainName: "Ketenbeheer",
+        maturityDomain: "Risicobeheer leveranciers",
+        questions: [
+          {
+            id: 34,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre is risicobeheer van leveranciers ingericht?",
+            options: [
+              { letter: "A", text: "Er is geen inzicht in leveranciersrisico's." },
+              { letter: "B", text: "Er zijn beperkte maatregelen zonder structurele aanpak." },
+              { letter: "C", text: "Risicobeheer is formeel ingericht." },
+              { letter: "D", text: "Risico's worden periodiek geëvalueerd en bijgesteld." },
+              { letter: "E", text: "Risicobeheer is volledig geïntegreerd en continu gemonitord." }
+            ]
+          },
+          {
+            id: 35,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre worden leveranciersrisico's actief beheerd?",
+            options: [
+              { letter: "A", text: "Risico's worden niet beheerd." },
+              { letter: "B", text: "Beheer is beperkt en inconsistent." },
+              { letter: "C", text: "Risico's worden periodiek beheerd." },
+              { letter: "D", text: "Risico's worden actief gemonitord en aangepast." },
+              { letter: "E", text: "Risicobeheer is continu en datagedreven." }
+            ]
+          },
+          {
+            id: 36,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe worden risico's bij leveranciers geïdentificeerd en opgevolgd?"
+          }
+        ]
+      },
+      // Domein: Ketenbeheer - Interne beheersing bij derden
+      {
+        domainName: "Ketenbeheer",
+        maturityDomain: "Interne beheersing bij derden",
+        questions: [
+          {
+            id: 37,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre is controle op externe partijen ingericht?",
+            options: [
+              { letter: "A", text: "Er is geen controle op externe partijen." },
+              { letter: "B", text: "Controle vindt beperkt plaats." },
+              { letter: "C", text: "Er is een formeel controleproces ingericht." },
+              { letter: "D", text: "Controle wordt periodiek uitgevoerd en geëvalueerd." },
+              { letter: "E", text: "Controle is volledig geïntegreerd en geautomatiseerd." }
+            ]
+          },
+          {
+            id: 38,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre worden externe partijen daadwerkelijk beoordeeld en bijgestuurd?",
+            options: [
+              { letter: "A", text: "Externe partijen worden niet beoordeeld." },
+              { letter: "B", text: "Beoordeling vindt beperkt plaats." },
+              { letter: "C", text: "Leveranciers worden periodiek beoordeeld." },
+              { letter: "D", text: "Bevindingen worden actief opgevolgd." },
+              { letter: "E", text: "Beoordeling is continu en volledig geïntegreerd." }
+            ]
+          },
+          {
+            id: 39,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe wordt de naleving door externe partijen gecontroleerd?"
+          }
+        ]
+      },
+      // Domein: Bedrijfscontinuïteitsbeheer - Bedrijfscontinuïteitsplanning
+      {
+        domainName: "Bedrijfscontinuïteitsbeheer",
+        maturityDomain: "Bedrijfscontinuïteitsplanning",
+        questions: [
+          {
+            id: 40,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre is een bedrijfscontinuïteitsplan opgesteld?",
+            options: [
+              { letter: "A", text: "Er is geen plan." },
+              { letter: "B", text: "Er is een basisplan, maar niet volledig." },
+              { letter: "C", text: "Er is een formeel vastgesteld plan." },
+              { letter: "D", text: "Het plan wordt periodiek getest en verbeterd." },
+              { letter: "E", text: "Continuïteitsbeheer is volledig geïntegreerd en geoptimaliseerd." }
+            ]
+          },
+          {
+            id: 41,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre wordt het continuïteitsplan actief gebruikt?",
+            options: [
+              { letter: "A", text: "Het plan wordt niet gebruikt." },
+              { letter: "B", text: "Gebruik is beperkt." },
+              { letter: "C", text: "Het plan wordt toegepast bij incidenten." },
+              { letter: "D", text: "Gebruik wordt actief getest en verbeterd." },
+              { letter: "E", text: "Gebruik is continu en geïntegreerd in de organisatie." }
+            ]
+          },
+          {
+            id: 42,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe wordt de organisatie voorbereid op verstoringen of incidenten?"
+          }
+        ]
+      },
+      // Domein: Bedrijfscontinuïteitsbeheer - Disaster Recovery testen
+      {
+        domainName: "Bedrijfscontinuïteitsbeheer",
+        maturityDomain: "Disaster Recovery testen",
+        questions: [
+          {
+            id: 43,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre zijn disaster recovery tests ingericht?",
+            options: [
+              { letter: "A", text: "Er worden geen tests uitgevoerd." },
+              { letter: "B", text: "Tests vinden incidenteel plaats." },
+              { letter: "C", text: "Tests worden periodiek uitgevoerd." },
+              { letter: "D", text: "Tests worden uitgebreid uitgevoerd en geëvalueerd." },
+              { letter: "E", text: "Tests zijn volledig geïntegreerd in governance en auditcycli." }
+            ]
+          },
+          {
+            id: 44,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre leiden tests tot concrete verbeteringen?",
+            options: [
+              { letter: "A", text: "Tests leiden niet tot verbeteringen." },
+              { letter: "B", text: "Verbeteringen worden beperkt doorgevoerd." },
+              { letter: "C", text: "Verbeteringen worden opgevolgd." },
+              { letter: "D", text: "Resultaten worden actief gebruikt voor optimalisatie." },
+              { letter: "E", text: "Verbeteringen zijn continu en datagedreven." }
+            ]
+          },
+          {
+            id: 45,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe worden testresultaten gebruikt om de organisatie te verbeteren?"
+          }
+        ]
+      },
+      // Domein: Bedrijfscontinuïteitsbeheer - Crisisbeheer
+      {
+        domainName: "Bedrijfscontinuïteitsbeheer",
+        maturityDomain: "Crisisbeheer",
+        questions: [
+          {
+            id: 46,
+            type: "closed",
+            label: "Gesloten vraag 1 — Inrichting",
+            title: "In hoeverre is crisismanagement ingericht?",
+            options: [
+              { letter: "A", text: "Er is geen crisismanagement." },
+              { letter: "B", text: "Er is een basisaanpak, maar niet volledig." },
+              { letter: "C", text: "Er is een formeel crisismanagementplan." },
+              { letter: "D", text: "Het plan wordt periodiek getest en verbeterd." },
+              { letter: "E", text: "Crisismanagement is volledig geïntegreerd in governance en risicobeheer." }
+            ]
+          },
+          {
+            id: 47,
+            type: "closed",
+            label: "Gesloten vraag 2 — Werking",
+            title: "In hoeverre wordt crisismanagement effectief toegepast?",
+            options: [
+              { letter: "A", text: "Crisismanagement wordt niet toegepast." },
+              { letter: "B", text: "Toepassing is beperkt en inconsistent." },
+              { letter: "C", text: "Crisismanagement wordt toegepast bij incidenten." },
+              { letter: "D", text: "Oefeningen en evaluaties verbeteren de aanpak." },
+              { letter: "E", text: "Crisismanagement is continu geoptimaliseerd en effectief." }
+            ]
+          },
+          {
+            id: 48,
+            type: "open",
+            label: "Open vraag — Toelichting",
+            title: "Hoe wordt de organisatie voorbereid op en getraind voor crisissituaties?"
+          }
+        ]
+      }
+    ];
+
+    // Flatten questions for easier navigation
+    let allQuestions = [];
+    questionsData.forEach(group => {
+      group.questions.forEach(q => {
+        allQuestions.push({ ...q, domainName: group.domainName, maturityDomain: group.maturityDomain });
+      });
+    });
+
+    // State
+    let currentQuestionIndex = 0;
+    let answers = {};
+
+    // Initialize
+    function init() {
+      loadQuestion(currentQuestionIndex);
+    }
+
+    // Load question
+    function loadQuestion(questionIndex) {
+      if (questionIndex < 0 || questionIndex >= allQuestions.length) return;
+
+      currentQuestionIndex = questionIndex;
+      const question = allQuestions[currentQuestionIndex];
+      const totalCount = allQuestions.length;
+
+      // Update header
+      document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+      document.getElementById('total-questions').textContent = totalCount;
+      document.getElementById('question-domain').textContent = `${question.domainName} - ${question.maturityDomain}`;
+
+      // Update progress bar
+      const progress = ((currentQuestionIndex + 1) / totalCount) * 100;
+      document.getElementById('progress-bar').style.width = progress + '%';
+
+      // Render content based on question type
+      if (question.type === 'closed') {
+        renderClosedQuestion(question);
+      } else {
+        renderOpenQuestion(question);
+      }
+
+      // Update button states
+      updateButtonStates();
+      updateAnsweredCount();
+    }
+
+    // Render closed question (A-E options)
+    function renderClosedQuestion(question) {
+      const buttonsContainer = document.getElementById('maturity-buttons');
+      buttonsContainer.innerHTML = '';
+
+      // Question label and title
+      buttonsContainer.innerHTML = `
+        <div class="mb-6 col-span-5">
+          <p class="text-sm font-medium text-slate-300 mb-2">${question.label}</p>
+          <h2 class="text-lg font-semibold text-white">${question.title}</h2>
+        </div>
+      `;
+
+      // Render A-E buttons
+      question.options.forEach((option) => {
+        const btn = document.createElement('button');
+        btn.className = 'maturity-button p-4 rounded-2xl flex flex-col items-center justify-center text-center transition';
+        btn.dataset.letter = option.letter;
+        
+        const isSelected = answers[question.id] === option.letter;
+        if (isSelected) btn.classList.add('selected');
+
+        btn.innerHTML = `
+          <p class="text-3xl font-bold text-white mb-2" style="font-family: 'Inter', sans-serif;">${option.letter}</p>
+          <p class="text-xs text-slate-300 line-clamp-4">${option.text}</p>
+        `;
+        
+        btn.onclick = () => selectClosedAnswer(question.id, option.letter);
+        buttonsContainer.appendChild(btn);
+      });
+
+      // Hide textarea
+      document.getElementById('notes-textarea').style.display = 'none';
+      document.querySelector('label:not([for=""])').style.display = 'none';
+    }
+
+    // Render open question (textarea)
+    function renderOpenQuestion(question) {
+      const buttonsContainer = document.getElementById('maturity-buttons');
+      buttonsContainer.innerHTML = `
+        <div class="col-span-5 mb-6">
+          <p class="text-sm font-medium text-slate-300 mb-2">${question.label}</p>
+          <h2 class="text-lg font-semibold text-white">${question.title}</h2>
+        </div>
+      `;
+
+      // Show and setup textarea
+      const textarea = document.getElementById('notes-textarea');
+      textarea.style.display = 'block';
+      textarea.value = answers[`q${question.id}`] || '';
+      textarea.placeholder = 'Geef hier je antwoord op de vraag...';
+      textarea.onchange = () => { answers[`q${question.id}`] = textarea.value; };
+    }
+
+    // Select closed answer
+    function selectClosedAnswer(questionId, letter) {
+      answers[questionId] = letter;
+      updateAnsweredCount();
+      loadQuestion(currentQuestionIndex);
+    }
+
+    // Update answered count
+    function updateAnsweredCount() {
+      const answered = Object.keys(answers).length;
+      document.getElementById('answered-count').textContent = answered;
+      document.getElementById('total-questions-footer').textContent = allQuestions.length;
+    }
+
+    // Update button states
+    function updateButtonStates() {
+      document.getElementById('prev-button').disabled = currentQuestionIndex === 0;
+    }
+
+    // Navigation
+    function nextQuestion() {
+      if (currentQuestionIndex < allQuestions.length - 1) {
+        loadQuestion(currentQuestionIndex + 1);
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function previousQuestion() {
+      if (currentQuestionIndex > 0) {
+        loadQuestion(currentQuestionIndex - 1);
+        window.scrollTo(0, 0);
+      }
+    }
+
+    // Save and continue later
+    function openSaveDialog() {
+      alert('Je antwoorden zijn opgeslagen. Je kunt later terugkeren naar vraag ' + (currentQuestionIndex + 1));
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
