@@ -1,0 +1,1 @@
+window.elementSdk={config:{},init:function(){},onConfigChange:function(){}};

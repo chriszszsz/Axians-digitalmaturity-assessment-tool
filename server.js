@@ -9,6 +9,14 @@ const PORT = process.env.PORT || 8000;
 
 app.use(cors());
 app.use(express.json());
+app.use('/_sdk', express.static(path.join(__dirname, 'public', '_sdk')));
+app.use('/maturity-assessment-customer-frontend', express.static(path.join(__dirname, 'public', 'maturity-assessment-customer-frontend')));
+app.use('/maturity-assessment-admin-frontend', express.static(path.join(__dirname, 'public', 'maturity-assessment-admin-frontend')));
+app.use('/customer', (req, res) => res.redirect('/maturity-assessment-customer-frontend'));
+app.use('/admin', (req, res) => res.redirect('/maturity-assessment-admin-frontend'));
+app.get('/', (req, res) => {
+  res.redirect('/maturity-assessment-admin-frontend');
+});
 
 const assessments = [
   {

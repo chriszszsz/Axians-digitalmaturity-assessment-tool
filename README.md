@@ -20,4 +20,9 @@ De backend luistert op `http://localhost:8000`.
 
 ## Frontend gebruiken
 
-Open `index.html` in je browser of serveer de pagina met een lokale webserver.
+Open een van de volgende routes in je browser nadat je de app start:
+
+- `http://localhost:8000/maturity-assessment-admin-frontend`
+- `http://localhost:8000/maturity-assessment-customer-frontend`
+- `http://localhost:8000/admin` (redirect naar admin)
+- `http://localhost:8000/customer` (redirect naar customer)
