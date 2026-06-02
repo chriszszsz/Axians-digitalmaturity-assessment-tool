@@ -1,0 +1,13 @@
+{
+  "name": "maturity-assessment-customer-frontend",
+  "version": "1.0.0",
+  "description": "Customer frontend for the Digital Maturity Assessment (static HTML served via Express)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "mag": "^0.9.1"
+  }
+}
